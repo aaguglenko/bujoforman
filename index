@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bullet Journal</title>
+<style>
+:root{--bg:#f7f5f0;--surface:#ffffff;--text:#2c2b29;--text-muted:#7a766e;--border:#e2ddd3;--accent:#3d5a80;--accent-light:#e8eef5;--success:#2a9d8f;--warning:#e76f51;--dot-color:#dcd7cd}
+[data-theme="dark"]{--bg:#18181b;--surface:#242429;--text:#e4e4e7;--text-muted:#9ca3af;--border:#383842;--accent:#60a5fa;--accent-light:#1e293b;--success:#34d399;--warning:#fb923c;--dot-color:#2e2e36}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background-color:var(--bg);background-image:radial-gradient(var(--dot-color) 1px,transparent 1px);background-size:20px 20px;color:var(--text);line-height:1.5;padding-bottom:80px;transition:.2s}
+.container{max-width:1300px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;background:var(--surface);padding:14px 20px;border-radius:12px;border:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.logo{font-weight:700;font-size:1.2rem;display:flex;align-items:center;gap:8px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+button{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:500}
+button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav-tabs{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px}
+.nav-tab{padding:10px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border);white-space:nowrap;flex:1;text-align:center}
+.nav-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}
+.section-title{font-size:1.1rem;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.date-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;background:var(--accent-light);padding:10px 14px;border-radius:8px}
+.date-bar input[type="date"]{background:transparent;border:none;color:var(--text);font-weight:600;font-size:1rem;font-family:inherit}
+.input-group{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.type-selector{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.type-btn{border:none;border-radius:0;padding:10px 14px;font-weight:700;font-size:1.1rem}.type-btn.selected{background:var(--accent);color:#fff}
+input[type="text"]{flex:1;min-width:180px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:1rem}
+.entry-list{list-style:none}.entry-item{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--border)}.entry-item:last-child{border-bottom:none}
+.bullet-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem;border-radius:6px;background:var(--bg);cursor:pointer;user-select:none;flex-shrink:0}
+.entry-text{flex:1;word-break:break-word}.entry-item.done .entry-text{text-decoration:line-through;color:var(--text-muted)}.entry-item.migrated .entry-text{color:var(--text-muted);font-style:italic}
+.entry-actions{display:flex;gap:4px}.icon-btn{padding:4px 8px;font-size:.8rem;border:none;background:transparent;color:var(--text-muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--text-muted);margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+.habit-wrapper{overflow:auto;max-height:70vh;border:1px solid var(--border);border-radius:8px}.habit-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.85rem}
+.habit-table th,.habit-table td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 4px;text-align:center}
+.habit-table thead th{position:sticky;top:0;background:var(--surface);z-index:2}
+.habit-table th:first-child,.habit-table td:first-child{text-align:left;padding:8px 10px;min-width:140px;position:sticky;left:0;background:var(--surface);z-index:3}
+.habit-table thead th:first-child{z-index:4}
+.habit-cell{cursor:pointer;min-width:22px;height:28px;user-select:none}.habit-cell.checked{background:var(--success);color:#fff;font-weight:700}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.stat-box{background:var(--bg);padding:16px;border-radius:10px;border:1px solid var(--border);text-align:center}
+.stat-num{font-size:1.8rem;font-weight:800;color:var(--accent)}.stat-label{font-size:.85rem;color:var(--text-muted);margin-top:4px}
+.bar-row{margin-bottom:12px}.bar-label{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:4px}
+.bar-bg{background:var(--bg);height:10px;border-radius:5px;overflow:hidden}.bar-fill{background:var(--success);height:100%;transition:width .3s}
+textarea{width:100%;min-height:130px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit;font-size:.95rem;resize:vertical}
+.hidden{display:none!important}
+@media(max-width:600px){.container{padding:10px}header{padding:12px}.nav-tabs{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);margin:0;padding:8px;z-index:100;border-radius:0}.nav-tab{padding:8px 6px;font-size:.8rem;border:none}}
+@media print{@page{size:A4 portrait;margin:8mm}body{background:#fff!important;color:#000!important;padding:0;zoom:.68;font-size:11px}header,.nav-tabs,.input-group,.icon-btn,.no-print,.date-bar button,.legend{display:none!important}.container{max-width:100%!important;padding:0;margin:0}.card{border:1px solid #000;box-shadow:none;break-inside:avoid;padding:8px 12px;margin-bottom:8px}.section-title{margin-bottom:6px;font-size:.95rem}.date-bar{padding:4px 8px;margin-bottom:6px;background:none!important;border-bottom:1px solid #ccc}.entry-item{padding:3px 4px}#tab-daily,#tab-habits,#tab-month{display:block!important}#tab-stats{display:none!important}.print-header{display:block!important;text-align:center;margin-bottom:8px;font-size:1.1rem;font-weight:700}.habit-wrapper{overflow:visible!important;max-height:none!important;border:none!important}.habit-table th,.habit-table td{padding:2px 1px;font-size:9px;min-width:0!important}.habit-table th:first-child,.habit-table td:first-child{min-width:90px!important;padding:2px 4px}.habit-cell{height:16px}.habit-cell.checked{background:#ccc!important;color:#000!important;-webkit-print-color-adjust:exact}textarea{min-height:45px!important;height:auto!important;padding:4px;font-size:10px;border:none}}
+.print-header{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="print-header">Мой Bullet Journal — Лист планирования</div>
+  <header>
+    <div class="logo">📓 Мой BuJo</div>
+    <div class="header-actions">
+      <button onclick="toggleTheme()" title="Тема">🌓</button>
+      <button onclick="exportBackup()" title="Скачать резервную копию">💾 Архив</button>
+      <button onclick="document.getElementById('importFile').click()" title="Загрузить архив">📂 Открыть</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)">
+      <button onclick="window.print()">🖨️ PDF</button>
+    </div>
+  </header>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('daily',this)">📅 День</button>
+    <button class="nav-tab" onclick="switchTab('habits',this)">✅ Трекер</button>
+    <button class="nav-tab" onclick="switchTab('month',this)">🗂️ Месяц</button>
+    <button class="nav-tab" onclick="switchTab('stats',this)">📊 Статистика</button>
+  </nav>
+  <section id="tab-daily" class="tab-content">
+    <div class="card">
+      <div class="date-bar"><button onclick="changeDate(-1)">← Вчера</button><input type="date" id="currentDate" onchange="renderDaily()"><button onclick="changeDate(1)">Завтра →</button></div>
+      <div class="input-group">
+        <div class="type-selector"><button class="type-btn selected" data-type="task" onclick="selectType('task',this)">•</button><button class="type-btn" data-type="event" onclick="selectType('event',this)">○</button><button class="type-btn" data-type="note" onclick="selectType('note',this)">—</button></div>
+        <input type="text" id="entryInput" placeholder="Записать задачу, событие или мысль..." onkeypress="if(event.key==='Enter')addEntry()">
+        <button class="primary" onclick="addEntry()">Добавить</button>
+      </div>
+      <ul class="entry-list" id="entryList"></ul>
+      <div class="legend"><span><b>•</b> Задача (клик → <b>×</b> готово)</span><span><b>></b> Перенести на завтра</span><span><b>○</b> Событие</span><span><b>—</b> Заметка</span></div>
+    </div>
+  </section>
+  <section id="tab-habits" class="tab-content hidden">
+    <div class="card">
+      <div class="section-title"><span>Трекер привычек (<span id="habitMonthTitle"></span>)</span></div>
+      <div class="input-group no-print"><input type="text" id="habitInput" placeholder="Новая привычка..." onkeypress="if(event.key==='Enter')addHabit()"><button class="primary" onclick="addHabit()">+ Привычка</button></div>
+      <div class="habit-wrapper"><table class="habit-table" id="habitTable"></table></div>
+    </div>
+  </section>
+  <section id="tab-month" class="tab-content hidden">
+    <div class="card"><div class="section-title">🎯 Главные цели на месяц</div><textarea id="monthGoals" placeholder="Запишите 3-5 главных фокусов на этот месяц..." oninput="saveNotes()"></textarea></div>
+    <div class="card">
+      <div class="section-title">📚 Мои коллекции</div>
+      <div class="input-group no-print"><input type="text" id="newColInput" placeholder="Название коллекции (Книги, Фильмы, Идеи)..." onkeypress="if(event.key==='Enter')addCollection()"><button class="primary" onclick="addCollection()">+ Создать</button></div>
+      <div id="collectionsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px"></div>
+    </div>
+  </section>
+  <section id="tab-stats" class="tab-content hidden">
+    <div class="card">
+      <div class="section-title">📊 Общий прогресс</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="statTotalTasks">0</div><div class="stat-label">Всего задач</div></div>
+        <div class="stat-box"><div class="stat-num" id="statDoneTasks" style="color:var(--success)">0</div><div class="stat-label">Выполнено</div></div>
+        <div class="stat-box"><div class="stat-num" id="statMigratedTasks" style="color:var(--warning)">0</div><div class="stat-label">Перенесено</div></div>
+        <div class="stat-box"><div class="stat-num" id="statCompletionRate">0%</div><div class="stat-label">Продуктивность</div></div>
+      </div>
+      <div class="section-title" style="margin-top:20px">🔥 Привычки в этом месяце</div>
+      <div id="habitStatsList"></div>
+    </div>
+  </section>
+</div>
+<script>
+let data=JSON.parse(localStorage.getItem('my_bujo_lite'))||{entries:{},habits:['Зарядка / Спорт','Чтение','Вода 2л'],habitLogs:{},monthGoals:'',collections:[{id:1,title:'📚 Книги и фильмы',items:[]}],theme:'light'};
+let currentType='task';
+const dateInput=document.getElementById('currentDate');
+dateInput.valueAsDate=new Date();
+if(data.theme==='dark')document.documentElement.setAttribute('data-theme','dark');
+function saveData(){localStorage.setItem('my_bujo_lite',JSON.stringify(data));}
+function refreshUI(){if(data.theme==='dark')document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');document.getElementById('monthGoals').value=data.monthGoals||'';renderDaily();renderHabits();renderStats();renderCollections();}
+function toggleTheme(){data.theme=data.theme==='light'?'dark':'light';refreshUI();saveData();}
+function switchTab(t,b){document.querySelectorAll('.tab-content').forEach(e=>e.classList.add('hidden'));document.querySelectorAll('.nav-tab').forEach(e=>e.classList.remove('active'));document.getElementById('tab-'+t).classList.remove('hidden');b.classList.add('active');if(t==='habits')renderHabits();if(t==='stats')renderStats();if(t==='month')renderCollections();}
+function selectType(t,b){currentType=t;document.querySelectorAll('.type-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}
+function changeDate(d){const x=new Date(dateInput.value);x.setDate(x.getDate()+d);dateInput.valueAsDate=x;renderDaily();}
+function addEntry(){const i=document.getElementById('entryInput'),t=i.value.trim();if(!t)return;const k=dateInput.value;if(!data.entries[k])data.entries[k]=[];data.entries[k].push({id:Date.now(),type:currentType,text:t,status:'open'});i.value='';saveData();renderDaily();}
+function toggleEntryStatus(id){const k=dateInput.value,x=data.entries[k].find(i=>i.id===id);if(!x)return;if(x.type==='task')x.status=x.status==='open'?'done':'open';saveData();renderDaily();}
+function migrateEntry(id){const k=dateInput.value,x=data.entries[k].find(i=>i.id===id);if(!x||x.status==='migrated')return;x.status='migrated';const tm=new Date(k);tm.setDate(tm.getDate()+1);const nk=tm.toISOString().split('T')[0];if(!data.entries[nk])data.entries[nk]=[];data.entries[nk].push({id:Date.now()+Math.random(),type:x.type,text:x.text,status:'open'});saveData();renderDaily();}
+function deleteEntry(id){const k=dateInput.value;data.entries[k]=data.entries[k].filter(i=>i.id!==id);saveData();renderDaily();}
+function renderDaily(){const k=dateInput.value,l=document.getElementById('entryList'),items=data.entries[k]||[];l.innerHTML='';if(!items.length){l.innerHTML='<li style="color:var(--text-muted);text-align:center;padding:20px;">На этот день записей пока нет.</li>';return;}items.forEach(x=>{let s=x.type==='event'?'○':x.type==='note'?'—':'•';if(x.status==='done')s='×';if(x.status==='migrated')s='>';const li=document.createElement('li');li.className=`entry-item ${x.status}`;li.innerHTML=`<div class="bullet-icon" onclick="toggleEntryStatus(${x.id})">${s}</div><div class="entry-text">${escapeHtml(x.text)}</div><div class="entry-actions no-print">${x.type==='task'&&x.status==='open'?`<button class="icon-btn" onclick="migrateEntry(${x.id})">➡️</button>`:''}<button class="icon-btn" onclick="deleteEntry(${x.id})">✕</button></div>`;l.appendChild(li);});}
+function addHabit(){const i=document.getElementById('habitInput'),n=i.value.trim();if(!n||data.habits.includes(n))return;data.habits.push(n);i.value='';saveData();renderHabits();}
+function removeHabit(n){if(!confirm(`Удалить привычку "${n}"?`))return;data.habits=data.habits.filter(h=>h!==n);saveData();renderHabits();}
+function toggleHabitDay(h,d){const mk=dateInput.value.slice(0,7);if(!data.habitLogs[mk])data.habitLogs[mk]={};if(!data.habitLogs[mk][h])data.habitLogs[mk][h]=[];const a=data.habitLogs[mk][h],idx=a.indexOf(d);if(idx>-1)a.splice(idx,1);else a.push(d);saveData();renderHabits();}
+function renderHabits(){const d=new Date(dateInput.value),y=d.getFullYear(),m=d.getMonth(),mk=dateInput.value.slice(0,7),dim=new Date(y,m+1,0).getDate();const mn=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];document.getElementById('habitMonthTitle').innerText=`${mn[m]} ${y}`;let h='<thead><tr><th>Привычка</th>';for(let i=1;i<=dim;i++)h+=`<th>${i}</th>`;h+='</tr></thead><tbody>';data.habits.forEach(hb=>{const logs=(data.habitLogs[mk]&&data.habitLogs[mk][hb])||[];h+=`<tr><td>${escapeHtml(hb)} <span class="no-print" style="cursor:pointer;color:var(--text-muted);float:right;" onclick="removeHabit('${escapeHtml(hb)}')">×</span></td>`;for(let i=1;i<=dim;i++){const c=logs.includes(i);h+=`<td class="habit-cell ${c?'checked':''}" onclick="toggleHabitDay('${escapeHtml(hb)}',${i})">${c?'✓':''}</td>`;}h+='</tr>';});h+='</tbody>';document.getElementById('habitTable').innerHTML=h;}
+function saveNotes(){data.monthGoals=document.getElementById('monthGoals').value;saveData();}
+function addCollection(){const i=document.getElementById('newColInput'),t=i.value.trim();if(!t)return;if(!Array.isArray(data.collections))data.collections=[];data.collections.push({id:Date.now(),title:t,items:[]});i.value='';saveData();renderCollections();}
+function delCollection(id){if(!confirm('Удалить всю коллекцию?'))return;data.collections=data.collections.filter(c=>c.id!==id);saveData();renderCollections();}
+function addColItem(cid){const i=document.getElementById('ci-'+cid),t=i.value.trim();if(!t)return;const c=data.collections.find(x=>x.id===cid);if(c)c.items.push({id:Date.now(),text:t,done:false});i.value='';saveData();renderCollections();}
+function toggleColItem(cid,iid){const c=data.collections.find(x=>x.id===cid);if(!c)return;const x=c.items.find(i=>i.id===iid);if(x)x.done=!x.done;saveData();renderCollections();}
+function delColItem(cid,iid){const c=data.collections.find(x=>x.id===cid);if(c)c.items=c.items.filter(i=>i.id!==iid);saveData();renderCollections();}
+function renderCollections(){if(!Array.isArray(data.collections))data.collections=[];const box=document.getElementById('collectionsList');box.innerHTML='';data.collections.forEach(c=>{let list=c.items.map(x=><li class="entry-item ${x.done?'done':''}" style="padding:6px 4px"><div class="bullet-icon" style="width:22px;height:22px;font-size:1rem" onclick="toggleColItem(${c.id},${x.id})">${x.done?'×':'•'}</div><div class="entry-text" style="font-size:.9rem">${escapeHtml(x.text)}</div><button class="icon-btn no-print" onclick="delColItem(${c.id},${x.id})">✕</button></li>).join('');box.innerHTML+=<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px"><div class="section-title" style="font-size:1rem;margin-bottom:8px"><span>${escapeHtml(c.title)}</span><button class="icon-btn no-print" onclick="delCollection(${c.id})">🗑️</button></div><div class="input-group no-print" style="margin-bottom:8px"><input type="text" id="ci-${c.id}" style="min-width:120px;padding:6px 10px;font-size:.9rem" placeholder="Добавить пункт..." onkeypress="if(event.key==='Enter')addColItem(${c.id})"><button class="primary" style="padding:6px 10px" onclick="addColItem(${c.id})">+</button></div><ul class="entry-list">${list||'<li style="color:var(--text-muted);font-size:.85rem">Список пуст</li>'}</ul></div>;});}
+function renderStats(){let tot=0,dn=0,mg=0;Object.values(data.entries).forEach(dl=>dl.forEach(x=>{if(x.type==='task'){tot++;if(x.status==='done')dn++;if(x.status==='migrated')mg++;}}));document.getElementById('statTotalTasks').innerText=tot;document.getElementById('statDoneTasks').innerText=dn;document.getElementById('statMigratedTasks').innerText=mg;document.getElementById('statCompletionRate').innerText=(tot>0?Math.round((dn/tot)*100):0)+'%';const mk=dateInput.value.slice(0,7),d=new Date(dateInput.value),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),ct=document.getElementById('habitStatsList');ct.innerHTML='';if(!data.habits.length){ct.innerHTML='Привычки пока не добавлены.';return;}data.habits.forEach(hb=>{const c=(data.habitLogs[mk]&&data.habitLogs[mk][hb])?data.habitLogs[mk][hb].length:0,p=Math.round((c/dim)*100);ct.innerHTML+=<div class="bar-row"><div class="bar-label"><span>${escapeHtml(hb)}</span><span>${c} / ${dim} дн. (${p}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div></div>;});}
+function exportBackup(){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=bujo-backup-${new Date().toISOString().slice(0,10)}.json;a.click();URL.revokeObjectURL(a.href);}
+function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d.entries||!d.habits)throw new Error();if(confirm('Заменить текущие записи данными из архива?')){data=d;saveData();refreshUI();alert('Архив восстановлен!');}}catch(err){alert('Ошибка: неверный файл архива.');}e.target.value='';};r.readAsText(f);}
+function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+refreshUI();
+
