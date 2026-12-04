@@ -111,37 +111,269 @@ textarea{width:100%;min-height:130px;padding:12px;border:1px solid var(--border)
   </section>
 </div>
 <script>
-let data=JSON.parse(localStorage.getItem('my_bujo_lite'))||{entries:{},habits:['Зарядка / Спорт','Чтение','Вода 2л'],habitLogs:{},monthGoals:'',collections:[{id:1,title:'📚 Книги и фильмы',items:[]}],theme:'light'};
-let currentType='task';
-const dateInput=document.getElementById('currentDate');
-dateInput.valueAsDate=new Date();
-if(data.theme==='dark')document.documentElement.setAttribute('data-theme','dark');
-function saveData(){localStorage.setItem('my_bujo_lite',JSON.stringify(data));}
-function refreshUI(){if(data.theme==='dark')document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');document.getElementById('monthGoals').value=data.monthGoals||'';renderDaily();renderHabits();renderStats();renderCollections();}
-function toggleTheme(){data.theme=data.theme==='light'?'dark':'light';refreshUI();saveData();}
-function switchTab(t,b){document.querySelectorAll('.tab-content').forEach(e=>e.classList.add('hidden'));document.querySelectorAll('.nav-tab').forEach(e=>e.classList.remove('active'));document.getElementById('tab-'+t).classList.remove('hidden');b.classList.add('active');if(t==='habits')renderHabits();if(t==='stats')renderStats();if(t==='month')renderCollections();}
-function selectType(t,b){currentType=t;document.querySelectorAll('.type-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}
-function changeDate(d){const x=new Date(dateInput.value);x.setDate(x.getDate()+d);dateInput.valueAsDate=x;renderDaily();}
-function addEntry(){const i=document.getElementById('entryInput'),t=i.value.trim();if(!t)return;const k=dateInput.value;if(!data.entries[k])data.entries[k]=[];data.entries[k].push({id:Date.now(),type:currentType,text:t,status:'open'});i.value='';saveData();renderDaily();}
-function toggleEntryStatus(id){const k=dateInput.value,x=data.entries[k].find(i=>i.id===id);if(!x)return;if(x.type==='task')x.status=x.status==='open'?'done':'open';saveData();renderDaily();}
-function migrateEntry(id){const k=dateInput.value,x=data.entries[k].find(i=>i.id===id);if(!x||x.status==='migrated')return;x.status='migrated';const tm=new Date(k);tm.setDate(tm.getDate()+1);const nk=tm.toISOString().split('T')[0];if(!data.entries[nk])data.entries[nk]=[];data.entries[nk].push({id:Date.now()+Math.random(),type:x.type,text:x.text,status:'open'});saveData();renderDaily();}
-function deleteEntry(id){const k=dateInput.value;data.entries[k]=data.entries[k].filter(i=>i.id!==id);saveData();renderDaily();}
-function renderDaily(){const k=dateInput.value,l=document.getElementById('entryList'),items=data.entries[k]||[];l.innerHTML='';if(!items.length){l.innerHTML='<li style="color:var(--text-muted);text-align:center;padding:20px;">На этот день записей пока нет.</li>';return;}items.forEach(x=>{let s=x.type==='event'?'○':x.type==='note'?'—':'•';if(x.status==='done')s='×';if(x.status==='migrated')s='>';const li=document.createElement('li');li.className=`entry-item ${x.status}`;li.innerHTML=`<div class="bullet-icon" onclick="toggleEntryStatus(${x.id})">${s}</div><div class="entry-text">${escapeHtml(x.text)}</div><div class="entry-actions no-print">${x.type==='task'&&x.status==='open'?`<button class="icon-btn" onclick="migrateEntry(${x.id})">➡️</button>`:''}<button class="icon-btn" onclick="deleteEntry(${x.id})">✕</button></div>`;l.appendChild(li);});}
-function addHabit(){const i=document.getElementById('habitInput'),n=i.value.trim();if(!n||data.habits.includes(n))return;data.habits.push(n);i.value='';saveData();renderHabits();}
-function removeHabit(n){if(!confirm(`Удалить привычку "${n}"?`))return;data.habits=data.habits.filter(h=>h!==n);saveData();renderHabits();}
-function toggleHabitDay(h,d){const mk=dateInput.value.slice(0,7);if(!data.habitLogs[mk])data.habitLogs[mk]={};if(!data.habitLogs[mk][h])data.habitLogs[mk][h]=[];const a=data.habitLogs[mk][h],idx=a.indexOf(d);if(idx>-1)a.splice(idx,1);else a.push(d);saveData();renderHabits();}
-function renderHabits(){const d=new Date(dateInput.value),y=d.getFullYear(),m=d.getMonth(),mk=dateInput.value.slice(0,7),dim=new Date(y,m+1,0).getDate();const mn=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];document.getElementById('habitMonthTitle').innerText=`${mn[m]} ${y}`;let h='<thead><tr><th>Привычка</th>';for(let i=1;i<=dim;i++)h+=`<th>${i}</th>`;h+='</tr></thead><tbody>';data.habits.forEach(hb=>{const logs=(data.habitLogs[mk]&&data.habitLogs[mk][hb])||[];h+=`<tr><td>${escapeHtml(hb)} <span class="no-print" style="cursor:pointer;color:var(--text-muted);float:right;" onclick="removeHabit('${escapeHtml(hb)}')">×</span></td>`;for(let i=1;i<=dim;i++){const c=logs.includes(i);h+=`<td class="habit-cell ${c?'checked':''}" onclick="toggleHabitDay('${escapeHtml(hb)}',${i})">${c?'✓':''}</td>`;}h+='</tr>';});h+='</tbody>';document.getElementById('habitTable').innerHTML=h;}
-function saveNotes(){data.monthGoals=document.getElementById('monthGoals').value;saveData();}
-function addCollection(){const i=document.getElementById('newColInput'),t=i.value.trim();if(!t)return;if(!Array.isArray(data.collections))data.collections=[];data.collections.push({id:Date.now(),title:t,items:[]});i.value='';saveData();renderCollections();}
-function delCollection(id){if(!confirm('Удалить всю коллекцию?'))return;data.collections=data.collections.filter(c=>c.id!==id);saveData();renderCollections();}
-function addColItem(cid){const i=document.getElementById('ci-'+cid),t=i.value.trim();if(!t)return;const c=data.collections.find(x=>x.id===cid);if(c)c.items.push({id:Date.now(),text:t,done:false});i.value='';saveData();renderCollections();}
-function toggleColItem(cid,iid){const c=data.collections.find(x=>x.id===cid);if(!c)return;const x=c.items.find(i=>i.id===iid);if(x)x.done=!x.done;saveData();renderCollections();}
-function delColItem(cid,iid){const c=data.collections.find(x=>x.id===cid);if(c)c.items=c.items.filter(i=>i.id!==iid);saveData();renderCollections();}
-function renderCollections(){if(!Array.isArray(data.collections))data.collections=[];const box=document.getElementById('collectionsList');box.innerHTML='';data.collections.forEach(c=>{let list=c.items.map(x=><li class="entry-item ${x.done?'done':''}" style="padding:6px 4px"><div class="bullet-icon" style="width:22px;height:22px;font-size:1rem" onclick="toggleColItem(${c.id},${x.id})">${x.done?'×':'•'}</div><div class="entry-text" style="font-size:.9rem">${escapeHtml(x.text)}</div><button class="icon-btn no-print" onclick="delColItem(${c.id},${x.id})">✕</button></li>).join('');box.innerHTML+=<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px"><div class="section-title" style="font-size:1rem;margin-bottom:8px"><span>${escapeHtml(c.title)}</span><button class="icon-btn no-print" onclick="delCollection(${c.id})">🗑️</button></div><div class="input-group no-print" style="margin-bottom:8px"><input type="text" id="ci-${c.id}" style="min-width:120px;padding:6px 10px;font-size:.9rem" placeholder="Добавить пункт..." onkeypress="if(event.key==='Enter')addColItem(${c.id})"><button class="primary" style="padding:6px 10px" onclick="addColItem(${c.id})">+</button></div><ul class="entry-list">${list||'<li style="color:var(--text-muted);font-size:.85rem">Список пуст</li>'}</ul></div>;});}
-function renderStats(){let tot=0,dn=0,mg=0;Object.values(data.entries).forEach(dl=>dl.forEach(x=>{if(x.type==='task'){tot++;if(x.status==='done')dn++;if(x.status==='migrated')mg++;}}));document.getElementById('statTotalTasks').innerText=tot;document.getElementById('statDoneTasks').innerText=dn;document.getElementById('statMigratedTasks').innerText=mg;document.getElementById('statCompletionRate').innerText=(tot>0?Math.round((dn/tot)*100):0)+'%';const mk=dateInput.value.slice(0,7),d=new Date(dateInput.value),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),ct=document.getElementById('habitStatsList');ct.innerHTML='';if(!data.habits.length){ct.innerHTML='Привычки пока не добавлены.';return;}data.habits.forEach(hb=>{const c=(data.habitLogs[mk]&&data.habitLogs[mk][hb])?data.habitLogs[mk][hb].length:0,p=Math.round((c/dim)*100);ct.innerHTML+=<div class="bar-row"><div class="bar-label"><span>${escapeHtml(hb)}</span><span>${c} / ${dim} дн. (${p}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div></div>;});}
-function exportBackup(){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=bujo-backup-${new Date().toISOString().slice(0,10)}.json;a.click();URL.revokeObjectURL(a.href);}
-function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d.entries||!d.habits)throw new Error();if(confirm('Заменить текущие записи данными из архива?')){data=d;saveData();refreshUI();alert('Архив восстановлен!');}}catch(err){alert('Ошибка: неверный файл архива.');}e.target.value='';};r.readAsText(f);}
-function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+let data = JSON.parse(localStorage.getItem('my_bujo_lite')) || {
+  entries: {},
+  habits: ['Зарядка / Спорт', 'Чтение', 'Вода 2л'],
+  habitLogs: {},
+  monthGoals: '',
+  collections: [{ id: 1, title: '📚 Книги и фильмы', items: [] }],
+  theme: 'light'
+};
+let currentType = 'task';
+const dateInput = document.getElementById('currentDate');
+dateInput.valueAsDate = new Date();
+if (data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
+function saveData() {
+  localStorage.setItem('my_bujo_lite', JSON.stringify(data));
+}
+
+function refreshUI() {
+  if (data.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  document.getElementById('monthGoals').value = data.monthGoals || '';
+  renderDaily();
+  renderHabits();
+  renderStats();
+  renderCollections();
+}
+
+function toggleTheme() {
+  data.theme = data.theme === 'light' ? 'dark' : 'light';
+  refreshUI();
+  saveData();
+}
+
+function switchTab(t, b) {
+  document.querySelectorAll('.tab-content').forEach(e => e.classList.add('hidden'));
+  document.querySelectorAll('.nav-tab').forEach(e => e.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.remove('hidden');
+  b.classList.add('active');
+  if (t === 'habits') renderHabits();
+  if (t === 'stats') renderStats();
+  if (t === 'month') renderCollections();
+}
+
+function selectType(t, b) {
+  currentType = t;
+  document.querySelectorAll('.type-btn').forEach(x => x.classList.remove('selected'));
+  b.classList.add('selected');
+}
+
+function changeDate(d) {
+  const x = new Date(dateInput.value);
+  x.setDate(x.getDate() + d);
+  dateInput.valueAsDate = x;
+  renderDaily();
+}
+
+function addEntry() {
+  const i = document.getElementById('entryInput'), t = i.value.trim();
+  if (!t) return;
+  const k = dateInput.value;
+  if (!data.entries[k]) data.entries[k] = [];
+  data.entries[k].push({ id: Date.now(), type: currentType, text: t, status: 'open' });
+  i.value = '';
+  saveData();
+  renderDaily();
+}
+
+function toggleEntryStatus(id) {
+  const k = dateInput.value, x = data.entries[k].find(i => i.id === id);
+  if (!x) return;
+  if (x.type === 'task') x.status = x.status === 'open' ? 'done' : 'open';
+  saveData();
+  renderDaily();
+}
+
+function migrateEntry(id) {
+  const k = dateInput.value, x = data.entries[k].find(i => i.id === id);
+  if (!x || x.status === 'migrated') return;
+  x.status = 'migrated';
+  const tm = new Date(k);
+  tm.setDate(tm.getDate() + 1);
+  const nk = tm.toISOString().split('T')[0];
+  if (!data.entries[nk]) data.entries[nk] = [];
+  data.entries[nk].push({ id: Date.now() + Math.random(), type: x.type, text: x.text, status: 'open' });
+  saveData();
+  renderDaily();
+}
+
+function deleteEntry(id) {
+  const k = dateInput.value;
+  data.entries[k] = data.entries[k].filter(i => i.id !== id);
+  saveData();
+  renderDaily();
+}
+
+function renderDaily() {
+  const k = dateInput.value, l = document.getElementById('entryList'), items = data.entries[k] || [];
+  l.innerHTML = '';
+  if (!items.length) {
+    l.innerHTML = '<li style="color:var(--text-muted);text-align:center;padding:20px;">На этот день записей пока нет.</li>';
+    return;
+  }
+  items.forEach(x => {
+    let s = x.type === 'event' ? '○' : x.type === 'note' ? '—' : '•';
+    if (x.status === 'done') s = '×';
+    if (x.status === 'migrated') s = '>';
+    const li = document.createElement('li');
+    li.className = `entry-item ${x.status}`;
+    li.innerHTML = `<div class="bullet-icon" onclick="toggleEntryStatus(${x.id})">${s}</div><div class="entry-text">${escapeHtml(x.text)}</div><div class="entry-actions no-print">${x.type === 'task' && x.status === 'open' ? `<button class="icon-btn" onclick="migrateEntry(${x.id})">➡️</button>` : ''}<button class="icon-btn" onclick="deleteEntry(${x.id})">✕</button></div>`;
+    l.appendChild(li);
+  });
+}
+function addHabit() {
+  const i = document.getElementById('habitInput'), n = i.value.trim();
+  if (!n || data.habits.includes(n)) return;
+  data.habits.push(n);
+  i.value = '';
+  saveData();
+  renderHabits();
+}
+
+function removeHabit(n) {
+  if (!confirm(`Удалить привычку "${n}"?`)) return;
+  data.habits = data.habits.filter(h => h !== n);
+  saveData();
+  renderHabits();
+}
+
+function toggleHabitDay(h, d) {
+  const mk = dateInput.value.slice(0, 7);
+  if (!data.habitLogs[mk]) data.habitLogs[mk] = {};
+  if (!data.habitLogs[mk][h]) data.habitLogs[mk][h] = [];
+  const a = data.habitLogs[mk][h], idx = a.indexOf(d);
+  if (idx > -1) a.splice(idx, 1); else a.push(d);
+  saveData();
+  renderHabits();
+}
+
+function renderHabits() {
+  const d = new Date(dateInput.value), y = d.getFullYear(), m = d.getMonth(), mk = dateInput.value.slice(0, 7), dim = new Date(y, m + 1, 0).getDate();
+  const mn = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  document.getElementById('habitMonthTitle').innerText = `${mn[m]} ${y}`;
+  let h = '<thead><tr><th>Привычка</th>';
+  for (let i = 1; i <= dim; i++) h += `<th>${i}</th>`;
+  h += '</tr></thead><tbody>';
+  data.habits.forEach(hb => {
+    const logs = (data.habitLogs[mk] && data.habitLogs[mk][hb]) || [];
+    h += `<tr><td>${escapeHtml(hb)} <span class="no-print" style="cursor:pointer;color:var(--text-muted);float:right;" onclick="removeHabit('${escapeHtml(hb)}')">×</span></td>`;
+    for (let i = 1; i <= dim; i++) {
+      const c = logs.includes(i);
+      h += `<td class="habit-cell ${c ? 'checked' : ''}" onclick="toggleHabitDay('${escapeHtml(hb)}', ${i})">${c ? '✓' : ''}</td>`;
+    }
+    h += '</tr>';
+  });
+  h += '</tbody>';
+  document.getElementById('habitTable').innerHTML = h;
+}
+
+function saveNotes() {
+  data.monthGoals = document.getElementById('monthGoals').value;
+  saveData();
+}
+
+function addCollection() {
+  const i = document.getElementById('newColInput'), t = i.value.trim();
+  if (!t) return;
+  if (!Array.isArray(data.collections)) data.collections = [];
+  data.collections.push({ id: Date.now(), title: t, items: [] });
+  i.value = '';
+  saveData();
+  renderCollections();
+}
+
+function delCollection(id) {
+  if (!confirm('Удалить всю коллекцию?')) return;
+  data.collections = data.collections.filter(c => c.id !== id);
+  saveData();
+  renderCollections();
+}
+
+function addColItem(cid) {
+  const i = document.getElementById('ci-' + cid), t = i.value.trim();
+  if (!t) return;
+  const c = data.collections.find(x => x.id === cid);
+  if (c) c.items.push({ id: Date.now(), text: t, done: false });
+  i.value = '';
+  saveData();
+  renderCollections();
+}
+
+function toggleColItem(cid, iid) {
+  const c = data.collections.find(x => x.id === cid);
+  if (!c) return;
+  const x = c.items.find(i => i.id === iid);
+  if (x) x.done = !x.done;
+  saveData();
+  renderCollections();
+}
+
+function delColItem(cid, iid) {
+  const c = data.collections.find(x => x.id === cid);
+  if (c) c.items = c.items.filter(i => i.id !== iid);
+  saveData();
+  renderCollections();
+}
+
+function renderCollections() {
+  if (!Array.isArray(data.collections)) data.collections = [];
+  const box = document.getElementById('collectionsList');
+  box.innerHTML = '';
+  data.collections.forEach(c => {
+    let list = c.items.map(x => `<li class="entry-item ${x.done ? 'done' : ''}" style="padding:6px 4px"><div class="bullet-icon" style="width:22px;height:22px;font-size:1rem" onclick="toggleColItem(${c.id}, ${x.id})">${x.done ? '×' : '•'}</div><div class="entry-text" style="font-size:.9rem">${escapeHtml(x.text)}</div><button class="icon-btn no-print" onclick="delColItem(${c.id}, ${x.id})">✕</button></li>`).join('');
+    box.innerHTML += `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px"><div class="section-title" style="font-size:1rem;margin-bottom:8px"><span>${escapeHtml(c.title)}</span><button class="icon-btn no-print" onclick="delCollection(${c.id})">🗑️</button></div><div class="input-group no-print" style="margin-bottom:8px"><input type="text" id="ci-${c.id}" style="min-width:120px;padding:6px 10px;font-size:.9rem" placeholder="Добавить пункт..." onkeypress="if(event.key==='Enter')addColItem(${c.id})"><button class="primary" style="padding:6px 10px" onclick="addColItem(${c.id})">+</button></div><ul class="entry-list">${list || '<li style="color:var(--text-muted);font-size:.85rem">Список пуст</li>'}</ul></div>`;
+  });
+}
+
+function renderStats() {
+  let tot = 0, dn = 0, mg = 0;
+  Object.values(data.entries).forEach(dl => dl.forEach(x => {
+    if (x.type === 'task') { tot++; if (x.status === 'done') dn++; if (x.status === 'migrated') mg++; }
+  }));
+  document.getElementById('statTotalTasks').innerText = tot;
+  document.getElementById('statDoneTasks').innerText = dn;
+  document.getElementById('statMigratedTasks').innerText = mg;
+  document.getElementById('statCompletionRate').innerText = (tot > 0 ? Math.round((dn / tot) * 100) : 0) + '%';
+  const mk = dateInput.value.slice(0, 7), d = new Date(dateInput.value), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), ct = document.getElementById('habitStatsList');
+  ct.innerHTML = '';
+  if (!data.habits.length) { ct.innerHTML = '<p style="color:var(--text-muted);">Привычки пока не добавлены.</p>'; return; }
+  data.habits.forEach(hb => {
+    const c = (data.habitLogs[mk] && data.habitLogs[mk][hb]) ? data.habitLogs[mk][hb].length : 0, p = Math.round((c / dim) * 100);
+    ct.innerHTML += `<div class="bar-row"><div class="bar-label"><span>${escapeHtml(hb)}</span><span>${c} / ${dim} дн. (${p}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div></div>`;
+  });
+}
+
+function exportBackup() {
+  const b = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = `bujo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importBackup(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (!d.entries || !d.habits) throw new Error();
+      if (confirm('Заменить текущие записи данными из архива?')) { data = d; saveData(); refreshUI(); alert('Архив восстановлен!'); }
+    } catch (err) { alert('Ошибка: неверный файл архива.'); }
+    e.target.value = '';
+  };
+  r.readAsText(f);
+}
+
+function escapeHtml(t) {
+  const d = document.createElement('div');
+  d.textContent = t;
+  return d.innerHTML;
+}
+
 refreshUI();
 </script>
 </body>
