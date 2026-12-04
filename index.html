@@ -143,4 +143,6 @@ function exportBackup(){const b=new Blob([JSON.stringify(data,null,2)],{type:'ap
 function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d.entries||!d.habits)throw new Error();if(confirm('Заменить текущие записи данными из архива?')){data=d;saveData();refreshUI();alert('Архив восстановлен!');}}catch(err){alert('Ошибка: неверный файл архива.');}e.target.value='';};r.readAsText(f);}
 function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
 refreshUI();
-
+</script>
+</body>
+</html>
