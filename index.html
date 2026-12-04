@@ -322,8 +322,24 @@ function renderCollections() {
   const box = document.getElementById('collectionsList');
   box.innerHTML = '';
   data.collections.forEach(c => {
-    let list = c.items.map(x => `<li class="entry-item ${x.done ? 'done' : ''}" style="padding:6px 4px"><div class="bullet-icon" style="width:22px;height:22px;font-size:1rem" onclick="toggleColItem(${c.id}, ${x.id})">${x.done ? '×' : '•'}</div><div class="entry-text" style="font-size:.9rem">${escapeHtml(x.text)}</div><button class="icon-btn no-print" onclick="delColItem(${c.id}, ${x.id})">✕</button></li>`).join('');
-    box.innerHTML += `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px"><div class="section-title" style="font-size:1rem;margin-bottom:8px"><span>${escapeHtml(c.title)}</span><button class="icon-btn no-print" onclick="delCollection(${c.id})">🗑️</button></div><div class="input-group no-print" style="margin-bottom:8px"><input type="text" id="ci-${c.id}" style="min-width:120px;padding:6px 10px;font-size:.9rem" placeholder="Добавить пункт..." onkeypress="if(event.key==='Enter')addColItem(${c.id})"><button class="primary" style="padding:6px 10px" onclick="addColItem(${c.id})">+</button></div><ul class="entry-list">${list || '<li style="color:var(--text-muted);font-size:.85rem">Список пуст</li>'}</ul></div>`;
+    let list = c.items.map(x => {
+      return `<li class="entry-item ${x.done ? 'done' : ''}" style="padding:6px 4px">
+        <div class="bullet-icon" style="width:22px;height:22px;font-size:1rem" onclick="toggleColItem(${c.id}, ${x.id})">${x.done ? '×' : '•'}</div>
+        <div class="entry-text" style="font-size:.9rem">${escapeHtml(x.text)}</div>
+        <button class="icon-btn no-print" onclick="delColItem(${c.id}, ${x.id})">✕</button>
+      </li>`;
+    }).join('');
+    box.innerHTML += `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px">
+      <div class="section-title" style="font-size:1rem;margin-bottom:8px">
+        <span>${escapeHtml(c.title)}</span>
+        <button class="icon-btn no-print" onclick="delCollection(${c.id})">🗑️</button>
+      </div>
+      <div class="input-group no-print" style="margin-bottom:8px">
+        <input type="text" id="ci-${c.id}" style="min-width:120px;padding:6px 10px;font-size:.9rem" placeholder="Добавить пункт..." onkeypress="if(event.key==='Enter')addColItem(${c.id})">
+        <button class="primary" style="padding:6px 10px" onclick="addColItem(${c.id})">+</button>
+      </div>
+      <ul class="entry-list">${list || '<li style="color:var(--text-muted);font-size:.85rem">Список пуст</li>'}</ul>
+    </div>`;
   });
 }
 
